@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>HireMind AI · Treino de Entrevistas</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              "hm-bg": "#020617",
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      body {
+        background: radial-gradient(circle at top, #111827, #020617 60%);
+      }
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #4b5563;
+        border-radius: 999px;
+      }
+    </style>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body class="min-h-screen text-slate-50">
+    <div class="min-h-screen flex">
+      <!-- NAVBAR ESQUERDA -->
+      <aside
+        class="hidden sm:flex w-18 md:w-20 border-r border-slate-800 bg-black/95 flex-col items-center py-4 gap-4"
+      >
+        <!-- Logo com imagem (ajuste o caminho do src) -->
+        <div
+          class="w-11 h-11 rounded-2xl bg-slate-950/90 border border-slate-700 flex items-center justify-center overflow-hidden shadow-[0_0_20px_rgba(15,23,42,0.7)] mb-2"
+        >
+          <img
+            src="./assets/logo.png"
+            alt="HireMind AI"
+            class="w-9 h-9 object-contain"
+          />
+        </div>
+
+        <!-- Dashboard -->
+        <button
+          data-nav="dashboard"
+          class="group w-9 h-9 rounded-full bg-slate-950/80 border border-slate-700 flex items-center justify-center hover:border-emerald-400/80 hover:bg-emerald-400/10 transition"
+          title="Dashboard"
+        >
+          <svg
+            class="w-4 h-4 text-slate-400 group-hover:text-emerald-300 transition"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M4 19h16" />
+            <rect x="6" y="11" width="2.5" height="6" rx="1" />
+            <rect x="10.75" y="8" width="2.5" height="9" rx="1" />
+            <rect x="15.5" y="5" width="2.5" height="12" rx="1" />
+          </svg>
+        </button>
+
+        <!-- Treinamento -->
+        <button
+          data-nav="training"
+          class="group w-9 h-9 rounded-full bg-slate-950/80 border border-slate-700 flex items-center justify-center hover:border-emerald-400/80 hover:bg-emerald-400/10 transition"
+          title="Treinamento"
+        >
+          <svg
+            class="w-4 h-4 text-slate-400 group-hover:text-emerald-300 transition"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M6 19l-1.5 2.5c-.4.7.2 1.5 1 1.3L9 22h6a6 6 0 006-6v-3a6 6 0 00-6-6H9a6 6 0 00-6 6v3a6 6 0 003 5.2"
+            />
+          </svg>
+        </button>
+
+        <!-- Histórico -->
+        <button
+          class="group w-9 h-9 rounded-full bg-slate-950/80 border border-slate-700 flex items-center justify-center hover:border-emerald-400/80 hover:bg-emerald-400/10 transition"
+          title="Histórico"
+        >
+          <svg
+            class="w-4 h-4 text-slate-400 group-hover:text-emerald-300 transition"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M3 8.5A2.5 2.5 0 015.5 6h3l1.5 2h8A2.5 2.5 0 0120.5 10v6.5A2.5 2.5 0 0118 19H6a3 3 0 01-3-3V8.5z"
+            />
+          </svg>
+        </button>
+
+        <!-- Config -->
+        <button
+          class="group w-9 h-9 rounded-full bg-slate-950/80 border border-slate-700 flex items-center justify-center hover:border-emerald-400/80 hover:bg-emerald-400/10 transition"
+          title="Configurações"
+        >
+          <svg
+            class="w-4 h-4 text-slate-400 group-hover:text-emerald-300 transition"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="3.2" />
+            <path
+              d="M19 12a7 7 0 00-.15-1.5l1.92-1.46-1.6-2.77-2.27.64A6.9 6.9 0 0014 5.1L13.6 3h-3.2L10 5.1A6.9 6.9 0 007.1 6.9l-2.27-.64-1.6 2.77L5.15 10.5A7 7 0 005 12c0 .52.05 1.03.15 1.5L3.23 15l1.6 2.77 2.27-.64A6.9 6.9 0 0010 18.9L10.4 21h3.2l.4-2.1a6.9 6.9 0 002.9-1.8l2.27.64 1.6-2.77-1.92-1.5c.1-.47.15-.98.15-1.5z"
+            />
+          </svg>
+        </button>
+
+        <div class="mt-auto text-[10px] text-slate-500 text-center px-1">
+          HireMind · v0.1
+        </div>
+      </aside>
+
+      <!-- MAIN -->
+      <div class="flex-1 flex flex-col">
+        <!-- DASHBOARD -->
+        <div
+          id="dashboard-screen"
+          class="max-w-6xl mx-auto px-4 py-6 space-y-6"
+        >
+          <!-- Header -->
+          <header
+            class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
+          >
+            <div class="flex items-center gap-3">
+              <div
+                class="sm:hidden w-9 h-9 rounded-2xl bg-slate-950/90 border border-slate-700 flex items-center justify-center overflow-hidden shadow-md shadow-black/60"
+              >
+                <img
+                  src="./assets/logo-hiremind.svg"
+                  alt="HireMind AI"
+                  class="w-8 h-8 object-contain"
+                />
+              </div>
+              <div>
+                <h1
+                  class="text-sm md:text-base tracking-[0.18em] uppercase text-slate-100 font-semibold"
+                >
+                  HIREMIND AI
+                </h1>
+                <p class="text-xs text-slate-400">
+                  Treine entrevistas técnicas e comportamentais com IA.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button
+                class="px-3 py-1.5 rounded-full text-[11px] border border-slate-700/80 bg-slate-900/80 text-slate-300"
+                type="button"
+              >
+                Perfil <span class="font-semibold">Dev Jr</span>
+              </button>
+              <button
+                data-start-training
+                class="px-4 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/40 hover:bg-emerald-300 transition active:scale-95"
+                type="button"
+              >
+                Iniciar treinamento
+              </button>
+            </div>
+          </header>
+
+          <!-- Intro -->
+          <section
+            class="rounded-2xl border border-slate-700/80 bg-slate-950/70 px-5 py-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between shadow-xl shadow-black/40"
+          >
+            <div>
+              <p
+                class="text-[11px] uppercase tracking-[0.16em] text-slate-400 mb-1"
+              >
+                Visão geral (mock + dados locais)
+              </p>
+              <h2 class="text-base md:text-lg font-semibold text-slate-50">
+                Seu painel de treino de entrevistas
+              </h2>
+              <p class="text-xs text-slate-400 mt-1 max-w-xl">
+                Esses números começam como exemplo e vão sendo atualizados com
+                suas sessões reais: frequência, resultado e notas médias.
+              </p>
+            </div>
+            <div
+              class="flex items-center gap-3 text-xs text-slate-300 mt-2 md:mt-0"
+            >
+              <div class="text-right">
+                <p class="text-slate-400">Último treino</p>
+                <p id="last-session-date" class="font-semibold">
+                  Nenhuma sessão ainda
+                </p>
+                <p
+                  id="last-result-label"
+                  class="text-[11px] mt-0.5 text-slate-400"
+                >
+                  Treine uma entrevista para ver o resultado aqui.
+                </p>
+              </div>
+              <div
+                class="w-9 h-9 rounded-full bg-emerald-400/15 border border-emerald-400/70 flex items-center justify-center text-emerald-200 text-xs"
+              >
+                ●
+              </div>
+            </div>
+          </section>
+
+          <!-- Cards + charts -->
+          <section class="grid gap-4 lg:grid-cols-3">
+            <!-- Card 1 -->
+            <article
+              class="rounded-2xl border border-slate-700/80 bg-slate-950/85 p-4 flex flex-col gap-3 shadow-lg shadow-black/40 hover:border-emerald-400/70 transition"
+            >
+              <div class="flex items-center justify-between">
+                <h3
+                  class="text-[11px] uppercase tracking-[0.18em] text-slate-400"
+                >
+                  Sessões concluídas
+                </h3>
+                <span
+                  class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/10 text-emerald-300 border border-emerald-400/40"
+                  >Atualizado</span
+                >
+              </div>
+              <div class="flex items-end gap-2">
+                <span id="total-sessions" class="text-2xl font-semibold">18</span>
+                <span class="text-[11px] text-slate-400 mb-1"
+                  >entrevistas praticadas</span
+                >
+              </div>
+
+              <div class="mt-1 flex items-end gap-1 h-20">
+                <div
+                  class="flex-1 bg-slate-800/80 rounded-full overflow-hidden flex items-end justify-center"
+                >
+                  <div class="w-2/3 bg-emerald-400 rounded-t-full h-2/5"></div>
+                </div>
+                <div
+                  class="flex-1 bg-slate-800/80 rounded-full overflow-hidden flex items-end justify-center"
+                >
+                  <div class="w-2/3 bg-emerald-400 rounded-t-full h-3/5"></div>
+                </div>
+                <div
+                  class="flex-1 bg-slate-800/80 rounded-full overflow-hidden flex items-end justify-center"
+                >
+                  <div class="w-2/3 bg-emerald-400 rounded-t-full h-4/5"></div>
+                </div>
+                <div
+                  class="flex-1 bg-slate-800/80 rounded-full overflow-hidden flex items-end justify-center"
+                >
+                  <div class="w-2/3 bg-emerald-400 rounded-t-full h-[90%]"></div>
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-400">
+                Volume de entrevistas ao longo da semana (exemplo).
+              </p>
+            </article>
+
+            <!-- Card 2 -->
+            <article
+              class="rounded-2xl border border-slate-700/80 bg-slate-950/85 p-4 flex flex-col gap-3 shadow-lg shadow-black/40 hover:border-emerald-400/70 transition"
+            >
+              <div class="flex items-center justify-between">
+                <h3
+                  class="text-[11px] uppercase tracking-[0.18em] text-slate-400"
+                >
+                  Foco das perguntas
+                </h3>
+                <span
+                  class="px-2 py-0.5 rounded-full text-[10px] bg-slate-900/80 text-slate-400 border border-slate-600/70"
+                  >Mock</span
+                >
+              </div>
+
+              <div class="flex items-center gap-4">
+                <div
+                  class="relative w-20 h-20 rounded-full bg-slate-800/90 flex items-center justify-center"
+                >
+                  <div
+                    class="absolute inset-1 rounded-full bg-slate-950/95"
+                  ></div>
+                  <svg
+                    class="w-full h-full rotate-[-90deg]"
+                    viewBox="0 0 32 32"
+                  >
+                    <circle
+                      cx="16"
+                      cy="16"
+                      r="14"
+                      stroke="rgba(56,189,248,0.95)"
+                      stroke-width="3"
+                      stroke-dasharray="40 60"
+                      fill="transparent"
+                    ></circle>
+                    <circle
+                      cx="16"
+                      cy="16"
+                      r="14"
+                      stroke="rgba(52,211,153,0.95)"
+                      stroke-width="3"
+                      stroke-dasharray="25 75"
+                      stroke-dashoffset="-40"
+                      fill="transparent"
+                    ></circle>
+                  </svg>
+                  <span class="absolute text-[11px] text-slate-100">Mock</span>
+                </div>
+                <div class="text-[11px] space-y-1">
+                  <p class="text-slate-300">
+                    <span
+                      class="inline-block w-2 h-2 rounded-full bg-sky-400 mr-1"
+                    ></span>
+                    52% perguntas técnicas (JS / React)
+                  </p>
+                  <p class="text-slate-300">
+                    <span
+                      class="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-1"
+                    ></span>
+                    35% comportamentais
+                  </p>
+                  <p class="text-slate-400">
+                    13% gerais (fit cultural, expectativas, salário)
+                  </p>
+                </div>
+              </div>
+              <p id="best-score-label" class="text-[11px] text-slate-400">
+                Melhor desempenho: —
+              </p>
+            </article>
+
+            <!-- Card 3 -->
+            <article
+              class="rounded-2xl border border-slate-700/80 bg-slate-950/85 p-4 flex flex-col gap-3 shadow-lg shadow-black/40 hover:border-emerald-400/70 transition"
+            >
+              <div class="flex items-center justify-between">
+                <h3
+                  class="text-[11px] uppercase tracking-[0.18em] text-slate-400"
+                >
+                  Recomendações da IA
+                </h3>
+              </div>
+              <ul class="text-[11px] text-slate-300 space-y-1">
+                <li>• Explorar mais projetos pessoais no portfólio.</li>
+                <li>
+                  • Trazer exemplos de trabalho em equipe e feedback recebido.
+                </li>
+                <li>
+                  • Treinar pitch de “Quem é você?” em menos de 60 segundos.
+                </li>
+              </ul>
+              <button
+                data-start-training
+                class="mt-2 self-start px-3 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-400 text-slate-900 shadow-md shadow-emerald-500/40 hover:bg-emerald-300 transition active:scale-95"
+              >
+                Começar agora
+              </button>
+            </article>
+
+            <!-- Card de gráficos -->
+            <article
+              class="lg:col-span-3 mt-1 rounded-2xl border border-slate-700/80 bg-slate-950/85 p-4 shadow-lg shadow-black/40"
+            >
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3
+                    class="text-[11px] uppercase tracking-[0.18em] text-slate-400"
+                  >
+                    Evolução do treino
+                  </h3>
+                  <p class="text-xs text-slate-400 mt-1">
+                    Exemplo de como as entrevistas podem ser acompanhadas ao
+                    longo das semanas. Os últimos pontos são atualizados com
+                    suas sessões reais.
+                  </p>
+                </div>
+              </div>
+
+              <div class="grid gap-4 md:grid-cols-3">
+                <div class="md:col-span-2">
+                  <canvas id="sessionsChart" class="w-full h-40"></canvas>
+                </div>
+                <div class="md:col-span-1">
+                  <canvas id="skillsChart" class="w-full h-40"></canvas>
+                </div>
+              </div>
+            </article>
+          </section>
+        </div>
+
+        <!-- TREINAMENTO -->
+        <div
+          id="training-screen"
+          class="hidden max-w-6xl mx-auto px-4 py-6 space-y-4"
+        >
+          <!-- topo -->
+          <header
+            class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between"
+          >
+            <div>
+              <button
+                id="back-dashboard"
+                type="button"
+                class="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-slate-200"
+              >
+                ← Voltar para dashboard
+              </button>
+              <h2
+                class="mt-1 text-base md:text-lg font-semibold tracking-[0.18em] uppercase text-slate-100"
+              >
+                Sessão de treinamento
+              </h2>
+              <p class="text-xs text-slate-400 mt-1 max-w-xl">
+                Configure a vaga e responda como se estivesse em uma entrevista
+                real. A IA faz perguntas coerentes, aprofunda e traz feedback.
+              </p>
+            </div>
+
+            <div
+              class="px-3 py-1.5 rounded-full text-[11px] border border-emerald-400/60 bg-emerald-400/10 text-emerald-200 flex items-center gap-2"
+            >
+              <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+              LLaMA 3 · sessão ativa
+            </div>
+          </header>
+
+          <!-- grid -->
+          <main
+            class="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] grid-cols-1 items-start"
+          >
+            <!-- Config card -->
+            <section
+              class="bg-slate-950/80 border border-slate-700/80 rounded-2xl p-4 space-y-4 shadow-xl shadow-black/40"
+            >
+              <div>
+                <p
+                  class="text-[11px] uppercase tracking-[0.2em] text-slate-400 mb-1"
+                >
+                  Passo 1
+                </p>
+                <h3 class="text-sm font-semibold">Configuração da sessão</h3>
+                <p class="text-xs text-slate-400 mt-1">
+                  Esses dados ajudam a IA a adaptar perguntas, nível de
+                  profundidade e exemplos ao seu contexto.
+                </p>
+              </div>
+
+              <div class="space-y-3">
+                <label class="block text-xs space-y-1">
+                  <span class="text-slate-300">Seu nome</span>
+                  <input
+                    id="name-input"
+                    type="text"
+                    placeholder="Ex.: Murilo"
+                    class="w-full rounded-full border border-slate-600/70 bg-slate-900/80 px-3 py-2 text-xs text-slate-50 placeholder:text-slate-500 outline-none focus:ring-1 focus:ring-emerald-400 focus:border-emerald-400"
+                  />
+                </label>
+
+                <label class="block text-xs space-y-1">
+                  <span class="text-slate-300">Cargo desejado</span>
+                  <input
+                    id="role-input"
+                    type="text"
+                    placeholder="Ex.: Desenvolvedor Front-end Jr"
+                    class="w-full rounded-full border border-slate-600/70 bg-slate-900/80 px-3 py-2 text-xs text-slate-50 placeholder:text-slate-500 outline-none focus:ring-1 focus:ring-emerald-400 focus:border-emerald-400"
+                  />
+                </label>
+
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <label class="block text-xs space-y-1">
+                    <span class="text-slate-300">Nível</span>
+                    <select
+                      id="level-select"
+                      class="w-full rounded-full border border-slate-600/70 bg-slate-900/80 px-3 py-2 text-xs text-slate-50 outline-none focus:ring-1 focus:ring-emerald-400 focus:border-emerald-400"
+                    >
+                      <option value="junior">Júnior</option>
+                      <option value="pleno">Pleno</option>
+                      <option value="senior">Sênior</option>
+                    </select>
+                  </label>
+
+                  <label class="block text-xs space-y-1">
+                    <span class="text-slate-300">Área / contexto</span>
+                    <input
+                      id="area-input"
+                      type="text"
+                      placeholder="Ex.: tecnologia, suporte, vendas"
+                      class="w-full rounded-full border border-slate-600/70 bg-slate-900/80 px-3 py-2 text-xs text-slate-50 placeholder:text-slate-500 outline-none focus:ring-1 focus:ring-emerald-400 focus:border-emerald-400"
+                    />
+                  </label>
+                </div>
+
+                <label class="block text-xs space-y-1">
+                  <span class="text-slate-300">Estilo da entrevista</span>
+                  <select
+                    id="style-select"
+                    class="w-full rounded-full border border-slate-600/70 bg-slate-900/80 px-3 py-2 text-xs text-slate-50 outline-none focus:ring-1 focus:ring-emerald-400 focus:border-emerald-400"
+                  >
+                    <option value="equilibrado">
+                      Equilibrado (técnico + comportamental)
+                    </option>
+                    <option value="tecnico">Mais técnico</option>
+                    <option value="comportamental">
+                      Mais comportamental
+                    </option>
+                  </select>
+                </label>
+
+                <label class="block text-xs space-y-1">
+                  <span class="text-slate-300">Modo de treino</span>
+                  <select
+                    id="mode-select"
+                    class="w-full rounded-full border border-slate-600/70 bg-slate-900/80 px-3 py-2 text-xs text-slate-50 outline-none focus:ring-1 focus:ring-emerald-400 focus:border-emerald-400"
+                  >
+                    <option value="completo">Entrevista completa</option>
+                    <option value="tecnico">
+                      Só perguntas técnicas
+                    </option>
+                    <option value="comportamental">
+                      Só perguntas comportamentais
+                    </option>
+                  </select>
+                </label>
+              </div>
+
+              <button
+                id="start-btn"
+                type="button"
+                class="mt-2 w-full rounded-full bg-gradient-to-r from-emerald-400 to-emerald-500 text-slate-900 text-xs font-semibold py-2 shadow-lg shadow-emerald-500/40 hover:from-emerald-300 hover:to-emerald-400 transition active:scale-95"
+              >
+                Começar entrevista
+              </button>
+
+              <div class="mt-4 grid grid-cols-2 gap-3 text-[11px] text-slate-300">
+                <div
+                  class="rounded-xl border border-slate-700/80 bg-slate-900/80 px-3 py-2"
+                >
+                  <p class="text-slate-400">Perguntas respondidas</p>
+                  <p id="stat-answers" class="mt-1 text-lg font-semibold">0</p>
+                </div>
+                <div
+                  class="rounded-xl border border-slate-700/80 bg-slate-900/80 px-3 py-2"
+                >
+                  <p class="text-slate-400">Feedbacks da IA</p>
+                  <p id="stat-feedbacks" class="mt-1 text-lg font-semibold">0</p>
+                </div>
+              </div>
+
+              <!-- Score da sessão -->
+              <div class="mt-3 grid grid-cols-2 gap-3 text-[11px] text-slate-300">
+                <div
+                  class="rounded-xl border border-slate-700/80 bg-slate-900/80 px-3 py-2"
+                >
+                  <p class="text-slate-400">Score da sessão</p>
+                  <p id="current-score" class="mt-1 text-lg font-semibold">—</p>
+                </div>
+                <div
+                  class="rounded-xl border border-slate-700/80 bg-slate-900/80 px-3 py-2"
+                >
+                  <p class="text-slate-400">Resultado</p>
+                  <p
+                    id="current-result"
+                    class="mt-1 text-xs text-slate-300"
+                  >
+                    Treine para ver o resultado.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Chat card -->
+            <section
+              class="bg-slate-950/90 border border-slate-700/80 rounded-2xl p-4 flex flex-col shadow-xl shadow-black/40"
+            >
+              <header
+                class="flex items-start justify-between gap-3 mb-3 border-b border-slate-700/80 pb-3"
+              >
+                <div>
+                  <p
+                    class="text-[11px] uppercase tracking-[0.2em] text-slate-400 mb-1"
+                  >
+                    Entrevista ativa
+                  </p>
+                  <h3 class="text-sm font-semibold text-slate-50">
+                    Entrevistador IA
+                  </h3>
+                  <p class="text-xs text-slate-400 mt-1">
+                    Responda com calma. A IA sempre traz a próxima pergunta e,
+                    quando fizer sentido, comenta pontos fortes e melhorias.
+                  </p>
+                </div>
+                <div
+                  class="flex items-center gap-2 px-2 py-1 rounded-full bg-slate-900/90 border border-slate-700/80 text-[10px] text-slate-300"
+                >
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  Sessão conectada
+                </div>
+              </header>
+
+              <div
+                id="messages"
+                class="flex-1 min-h-[220px] max-h-[420px] overflow-y-auto space-y-2 pr-1 text-[13px]"
+              ></div>
+
+              <form
+                id="answer-form"
+                class="mt-3 flex flex-col gap-2 text-xs"
+              >
+                <textarea
+                  id="answer-input"
+                  rows="3"
+                  placeholder="Escreva sua resposta aqui…"
+                  class="w-full rounded-2xl border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-xs text-slate-50 placeholder:text-slate-500 outline-none focus:ring-1 focus:ring-emerald-400 focus:border-emerald-400 resize-y min-h-[80px] max-h-[180px]"
+                ></textarea>
+
+                <div
+                  class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <span class="text-[11px] text-slate-400">
+                    Enter envia a resposta · Shift + Enter quebra linha.
+                  </span>
+                  <button
+                    id="send-btn"
+                    type="submit"
+                    class="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-emerald-400 to-emerald-500 text-slate-900 text-xs font-semibold px-4 py-2 shadow-md shadow-emerald-500/40 hover:from-emerald-300 hover:to-emerald-400 transition active:scale-95"
+                  >
+                    Enviar resposta
+                  </button>
+                </div>
+              </form>
+
+              <p id="status" class="mt-1 text-[11px] text-slate-400"></p>
+            </section>
+          </main>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL CONFIG INICIAL -->
+    <div
+      id="config-modal"
+      class="fixed inset-0 z-30 hidden"
+      aria-modal="true"
+      role="dialog"
+    >
+      <div
+        id="config-backdrop"
+        class="absolute inset-0 bg-black/70 backdrop-blur-sm"
+      ></div>
+
+      <div
+        class="relative max-w-md w-full mx-auto mt-24 bg-slate-950/95 border border-slate-700/80 rounded-2xl p-5 shadow-2xl shadow-black/70"
+      >
+        <div class="flex items-start justify-between gap-3 mb-3">
+          <div>
+            <p
+              class="text-[11px] uppercase tracking-[0.2em] text-slate-400 mb-1"
+            >
+              Passo 1
+            </p>
+            <h2 class="text-sm font-semibold">
+              Configurar sessão de entrevista
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">
+              Essas informações serão usadas para a primeira pergunta e o tom da
+              conversa.
+            </p>
+          </div>
+          <button
+            id="modal-close-btn"
+            type="button"
+            class="w-8 h-8 rounded-full bg-slate-900/95 border border-slate-700 text-slate-400 text-sm hover:text-slate-100 hover:border-slate-500 transition"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <label class="block space-y-1">
+            <span class="text-slate-300">Seu nome</span>
+            <input
+              id="modal-name"
+              type="text"
+              placeholder="Ex.: Murilo"
+              class="w-full rounded-full border border-slate-600/70 bg-slate-900/80 px-3 py-2 text-xs text-slate-50 placeholder:text-slate-500 outline-none focus:ring-1 focus:ring-emerald-400 focus:border-emerald-400"
+            />
+          </label>
+
+          <label class="block space-y-1">
+            <span class="text-slate-300">Cargo desejado</span>
+            <input
+              id="modal-role"
+              type="text"
+              placeholder="Ex.: Desenvolvedor Front-end Jr"
+              class="w-full rounded-full border border-slate-600/70 bg-slate-900/80 px-3 py-2 text-xs text-slate-50 placeholder:text-slate-500 outline-none focus:ring-1 focus:ring-emerald-400 focus:border-emerald-400"
+            />
+          </label>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label class="block space-y-1">
+              <span class="text-slate-300">Nível</span>
+              <select
+                id="modal-level"
+                class="w-full rounded-full border border-slate-600/70 bg-slate-900/80 px-3 py-2 text-xs text-slate-50 outline-none focus:ring-1 focus:ring-emerald-400 focus:border-emerald-400"
+              >
+                <option value="junior">Júnior</option>
+                <option value="pleno">Pleno</option>
+                <option value="senior">Sênior</option>
+              </select>
+            </label>
+
+            <label class="block space-y-1">
+              <span class="text-slate-300">Área / contexto</span>
+              <input
+                id="modal-area"
+                type="text"
+                placeholder="Ex.: tecnologia, suporte, vendas"
+                class="w-full rounded-full border border-slate-600/70 bg-slate-900/80 px-3 py-2 text-xs text-slate-50 placeholder:text-slate-500 outline-none focus:ring-1 focus:ring-emerald-400 focus:border-emerald-400"
+              />
+            </label>
+          </div>
+
+          <label class="block space-y-1">
+            <span class="text-slate-300">Estilo da entrevista</span>
+            <select
+              id="modal-style"
+              class="w-full rounded-full border border-slate-600/70 bg-slate-900/80 px-3 py-2 text-xs text-slate-50 outline-none focus:ring-1 focus:ring-emerald-400 focus:border-emerald-400"
+            >
+              <option value="equilibrado">
+                Equilibrado (técnico + comportamental)
+              </option>
+              <option value="tecnico">Mais técnico</option>
+              <option value="comportamental">
+                Mais comportamental
+              </option>
+            </select>
+          </label>
+
+          <label class="block space-y-1">
+            <span class="text-slate-300">Modo de treino</span>
+            <select
+              id="modal-mode"
+              class="w-full rounded-full border border-slate-600/70 bg-slate-900/80 px-3 py-2 text-xs text-slate-50 outline-none focus:ring-1 focus:ring-emerald-400 focus:border-emerald-400"
+            >
+              <option value="completo">Entrevista completa</option>
+              <option value="tecnico">Só perguntas técnicas</option>
+              <option value="comportamental">
+                Só perguntas comportamentais
+              </option>
+            </select>
+          </label>
+
+          <p class="text-[11px] text-slate-400">
+            Você pode ajustar esses dados depois, se mudar de ideia.
+          </p>
+        </div>
+
+        <div class="mt-4 flex justify-end">
+          <button
+            id="modal-start-btn"
+            type="button"
+            class="rounded-full bg-gradient-to-r from-emerald-400 to-emerald-500 text-slate-900 text-xs font-semibold px-4 py-2 shadow-lg shadow-emerald-500/40 hover:from-emerald-300 hover:to-emerald-400 transition active:scale-95"
+          >
+            Começar entrevista
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
